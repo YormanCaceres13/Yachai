@@ -94,16 +94,8 @@ const startingArtisans: Artisan[] = [
     name: "Marianela",
     workshop: "Mujer Orfebre",
     region: "Tarapacá",
-    bio: "Creo joyas únicas que celebran la identidad y la fuerza de las mujeres.",
+    bio: "Marianela descubrió su vocación por la joyería a los 21 años vendiendo junto a su madre y se formó en talleres de Sercotec tras conocer a un artesano. En 2007 fundó su propio taller con recursos básicos, consolidando hoy su marca, Mujer Orfebre, con múltiples puntos de venta. A través de sus piezas únicas, busca empoderar a las mujeres en un rubro masculinizado y difundir la cultura de la región de Tarapacá tanto en Chile como en el extranjero.",
     image: "/yachai/marianela.png",
-  },
-  {
-    id: "tejedoras-tarapaca",
-    name: "Artesanas de Tarapacá",
-    workshop: "Taller de Tejedoras",
-    region: "Tarapacá",
-    bio: "Tejidos tradicionales elaborados con saberes que pasan de una generación a otra.",
-    image: "/yachai/manos-telar.png",
   },
 ];
 
@@ -157,16 +149,16 @@ const startingProducts: Product[] = [
     stock: 3,
   },
   {
-    id: "telar-norte",
-    name: "Manos de telar",
-    category: "Textil",
+    id: "joya-marianela",
+    name: "Collar Símbolo Norte",
+    category: "Joyería",
     price: 32900,
-    artisanId: "tejedoras-tarapaca",
-    artisan: "Artesanas de Tarapacá",
-    workshop: "Taller de Tejedoras",
+    artisanId: "marianela",
+    artisan: "Marianela",
+    workshop: "Mujer Orfebre",
     description:
-      "Tejido tradicional elaborado con paciencia, color y saberes que pasan de una generación a otra.",
-    image: "/yachai/manos-telar.png",
+      "Una joya de identidad creada por Marianela, inspirada en los símbolos y la fuerza del norte de Chile.",
+    image: "/yachai/joyas.jpeg",
     stock: 2,
   },
 ];
@@ -348,7 +340,7 @@ function readStore(): StoreData {
 
   if (Array.isArray(parsed.artisans)) {
     parsed.artisans.forEach((artisan) => {
-      if (artisan.id) {
+      if (artisan.id === "marianela") {
         artisanMap.set(artisan.id, {
           ...artisanMap.get(artisan.id),
           ...artisan,
@@ -375,10 +367,11 @@ function readStore(): StoreData {
       : "marianela";
   delete parsed.activeArtisanId;
   const productsById = new Map(startingProducts.map((product) => [product.id, product]));
+  const allowedProductIds = new Set(startingProducts.map((product) => product.id));
 
   if (Array.isArray(parsed.products)) {
     parsed.products.forEach((product) => {
-      if (!product.id) return;
+      if (!product.id || !allowedProductIds.has(product.id)) return;
       const owner =
         artisanMap.get(product.artisanId) ??
         [...artisanMap.values()].find(
@@ -537,7 +530,6 @@ export default function Home() {
   const selectedArtisanProducts = selectedArtisan
     ? store.products.filter((product) => product.artisanId === selectedArtisan.id)
     : [];
-  const featuredArtisan = store.artisans[0];
   const sellerOrders = useMemo(
     () =>
       store.orders
@@ -915,7 +907,7 @@ export default function Home() {
       description:
         productForm.description.trim() ||
         "Una pieza hecha a mano con cariño en nuestro taller.",
-      image: newImage || "/yachai/manos-telar.png",
+      image: newImage || "/yachai/joyas.jpeg",
       stock: 1,
     };
     setStore((current) => ({
@@ -1278,9 +1270,6 @@ export default function Home() {
                 <button className="button button-primary" onClick={() => { setArtisanFilter("all"); navigate("explorar"); }}>
                   <Icon name="shop" /> Ver artesanías
                 </button>
-                <button className="button button-outline" onClick={() => openArtisanProfile(featuredArtisan)}>
-                  <Icon name="heart" /> Conocer a {featuredArtisan?.name ?? "una artesana"}
-                </button>
               </div>
               <div className="hero-note">
                 <span className="note-icon"><Icon name="check" size={18} /></span>
@@ -1289,8 +1278,8 @@ export default function Home() {
             </div>
             <div className="hero-background">
               <Image
-                src="/yachai/manos-telar.png"
-                alt="Manos expertas tejiendo en un telar tradicional"
+                src="/yachai/artesania-fondo.png"
+                alt="Manos artesanas trabajando en un telar tradicional"
                 fill
                 priority
                 sizes="100vw"
@@ -1404,17 +1393,6 @@ export default function Home() {
           ) : (
             <div className="empty-state"><span className="empty-icon"><Icon name="search" size={30} /></span><h2>No encontramos piezas</h2><p>Prueba otra búsqueda o restablece los filtros.</p><button className="button button-outline" onClick={() => { setSearch(""); setCategory("Todo"); setArtisanFilter("all"); }}>Ver todas</button></div>
           )}
-          <div className="artisan-strip">
-            <div className="artisan-strip-avatars" aria-hidden="true">
-              {store.artisans.slice(0, 3).map((artisan) => (
-                artisan.image ? (
-                  <Image src={artisan.image} alt="" width={56} height={56} key={artisan.id} unoptimized />
-                ) : null
-              ))}
-            </div>
-            <p><strong>Una comunidad de {store.artisans.length} talleres</strong><br />Conoce a las artesanas que crean cada pieza.</p>
-            <button className="text-button" onClick={() => navigate("artesanos")}>Ver artesanas <Icon name="arrow" size={18} /></button>
-          </div>
         </section>
       )}
 
@@ -1423,7 +1401,7 @@ export default function Home() {
           <div className="section-heading">
             <span className="eyebrow"><Icon name="heart" size={17} /> Personas, no solo productos</span>
             <h1>Conoce a las artesanas</h1>
-            <p>{store.artisans.length} talleres comparten aquí sus oficios e historias.</p>
+            <p>{store.artisans.length} {store.artisans.length === 1 ? "taller comparte" : "talleres comparten"} aquí sus oficios e historias.</p>
           </div>
           <ArtisanGrid
             artisans={store.artisans}
