@@ -1278,8 +1278,8 @@ export default function Home() {
             </div>
             <div className="hero-background">
               <Image
-                src="/yachai/artesania-fondo.png"
-                alt="Manos artesanas trabajando en un telar tradicional"
+                src="/yachai/joyas.jpeg"
+                alt="Joyas artesanales de cobre y plata con diseño tradicional"
                 fill
                 priority
                 sizes="100vw"
