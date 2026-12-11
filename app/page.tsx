@@ -1290,9 +1290,6 @@ export default function Home() {
                 <span><strong>Oficios que florecen</strong><small>Conoce a quien lo creó</small></span>
               </div>
             </div>
-            <div className="hero-pattern" aria-hidden="true">
-              <Image src="/yachai/patron-verde.png" alt="" fill sizes="160px" unoptimized />
-            </div>
           </section>
 
           <section className="home-shortcuts" aria-label="Accesos rápidos">

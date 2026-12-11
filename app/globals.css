@@ -433,23 +433,6 @@ p {
   font-size: 11px;
 }
 
-.hero-pattern {
-  position: absolute;
-  z-index: 2;
-  right: -49px;
-  top: -34px;
-  width: 165px;
-  height: 165px;
-  border-radius: 44% 56% 65% 35%;
-  transform: rotate(38deg);
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-.hero-pattern img {
-  object-fit: cover;
-}
-
 .hero-copy {
   z-index: 3;
 }
