@@ -355,6 +355,14 @@ function readStore(): StoreData {
     });
   }
 
+  const marianela = artisanMap.get("marianela");
+  if (marianela) {
+    artisanMap.set("marianela", {
+      ...marianela,
+      bio: startingArtisans[0].bio,
+    });
+  }
+
   artisanMap.forEach((artisan, id) => {
     if (artisan.image === "/yachai/artesana-digital.png") {
       artisanMap.set(id, { ...artisan, image: "" });
